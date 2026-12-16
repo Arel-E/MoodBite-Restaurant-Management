@@ -188,13 +188,42 @@ function completeOrder(){
  alert("Payment completed successfully!");
 }
 
-function clearOrder(){
+function completeOrder(){
  const table=data.tables[selected];
- if(!table.items.length){alert("There is no order to cancel.");return}
- if(!confirm("Cancel this table's order?"))return;
+ if(!table.items.length){
+   alert("This table has no order.");
+   return;
+ }
+
+ const bill=total(table.items);
+
+ if(!confirm("Complete payment of "+money(bill)+" for Table "+(selected+1)+"?"))return;
+
+ const orderData={
+   table:"Table "+(selected+1),
+   items:JSON.stringify(table.items),
+   total:bill,
+   paymentStatus:"Paid (simulated)",
+   orderStatus:"Completed"
+ };
+
+ fetch("https://script.google.com/macros/s/AKfycbyQC4PkXy0WSb-GUvyO-Ej86c76AEQiHeCWOBTr4-ZWhKfdnlGt03eEXeOaQepqbeS1/exec",{
+   method:"POST",
+   mode:"no-cors",
+   headers:{
+     "Content-Type":"text/plain;charset=utf-8"
+   },
+   body:JSON.stringify(orderData)
+ });
+
+ data.sales+=bill;
+ data.completed++;
+ data.turnovers++;
  table.items=[];
  table.server=null;
  save();
+
+ alert("Payment completed successfully!");
 }
 
 function setup(){
