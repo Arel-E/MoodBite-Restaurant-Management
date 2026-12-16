@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodBite | Restaurant Management</title>
+<style>
+:root{--yellow:#f5c542;--dark:#20221f;--cream:#faf8f1;--green:#55745b;--red:#bd6258}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--dark);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold}.logo span{color:var(--yellow)}
+header small{color:#ddd}
+main{max-width:1250px;margin:25px auto;padding:0 20px}
+h2{margin-top:30px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.stat,.panel{background:white;border-radius:13px;padding:20px;box-shadow:0 3px 12px #0000000b}
+.stat small{color:#777}.stat strong{display:block;font-size:27px;margin-top:10px}
+.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.tables{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.table{border:0;border-radius:10px;padding:17px 5px;background:#e5eee5;cursor:pointer;color:#24442c;font-weight:bold}
+.table.occupied{background:#f7e3df;color:#8d3932}
+.table.selected{outline:3px solid var(--yellow)}
+button,.action{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;background:var(--dark);color:white;font-weight:bold}
+button:hover{opacity:.85}
+button.yellow{background:var(--yellow);color:#222}
+button.red{background:var(--red)}
+input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:8px;margin:6px 0 14px;background:white}
+label{font-size:13px;font-weight:bold}
+.menu-row,.order-row,.employee{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.muted{color:#777;font-size:13px}
+.total{font-size:21px;font-weight:bold;margin:15px 0}
+.full{width:100%}
+.notice{background:#fff5d5;padding:12px;border-radius:8px;font-size:13px;margin-top:15px}
+footer{text-align:center;padding:30px;color:#777;font-size:13px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.tables{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Mood<span>☺</span>Bite</div>
+  <div><strong>Restaurant Management</strong><br><small>Tell us how you feel, we'll cook the rest.</small></div>
+  <small>12 Moda Street · Kadıköy, Istanbul</small>
+</header>
+
+<main>
+  <h2>Restaurant Overview</h2>
+  <section class="stats">
+    <div class="stat"><small>Total Tables</small><strong>16</strong></div>
+    <div class="stat"><small>Available Tables</small><strong id="available">16</strong></div>
+    <div class="stat"><small>Occupied Tables</small><strong id="occupied">0</strong></div>
+    <div class="stat"><small>Today's Sales</small><strong id="sales">₺0</strong></div>
+    <div class="stat"><small>Completed Orders</small><strong id="completed">0</strong></div>
+    <div class="stat"><small>Daily Customer Target</small><strong>140</strong></div>
+  </section>
+
+  <div class="layout">
+    <section>
+      <h2>Table Management</h2>
+      <div class="panel">
+        <p class="muted">Select a table to view or create its order.</p>
+        <div class="tables" id="tables"></div>
+        <div class="notice">Green = Available · Red = Occupied · Yellow outline = Selected</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Take an Order</h2>
+      <div class="panel">
+        <label for="tableSelect">Select Table</label>
+        <select id="tableSelect"></select>
+        <label for="menuSelect">Menu Item</label>
+        <select id="menuSelect"></select>
+        <label for="quantity">Quantity</label>
+        <input id="quantity" type="number" min="1" max="20" value="1">
+        <button class="yellow full" onclick="addOrder()">Add Item to Order</button>
+        <h3>Current Order</h3>
+        <div id="orderItems" class="muted">Select a table to see its order.</div>
+        <div class="total" id="orderTotal">Total: ₺0</div>
+        <button class="full" onclick="completeOrder()">Complete Order & Pay</button>
+        <button class="red full" style="margin-top:8px" onclick="clearOrder()">Cancel Current Order</button>
+      </div>
+    </section>
+  </div>
+
+  <h2>MoodBite Menu</h2>
+  <section class="panel" id="menuList"></section>
+
+  <h2>Service Employees</h2>
+  <section class="panel">
+    <div class="employee"><span>Server 1</span><strong id="server1">Available</strong></div>
+    <div class="employee"><span>Server 2</span><strong id="server2">Available</strong></div>
+    <div class="employee"><span>Server 3</span><strong id="server3">Available</strong></div>
+    <div class="employee"><span>Server 4</span><strong id="server4">Available</strong></div>
+    <div class="employee"><span>Server 5</span><strong id="server5">Available</strong></div>
+    <p class="muted">Five generic server labels are used because individual employee names were not provided.</p>
+  </section>
+
+  <h2>Restaurant Information</h2>
+  <section class="stats">
+    <div class="stat"><small>Restaurant Area</small><strong>180 m²</strong></div>
+    <div class="stat"><small>Seating Capacity</small><strong>56 seats</strong></div>
+    <div class="stat"><small>Employees</small><strong>12</strong></div>
+    <div class="stat"><small>Opening Hours</small><strong>11:00–23:00</strong></div>
+  </section>
+  <p class="muted">Chef & Owner: Elif Arslan · 16 tables · 3 cooks · 5 servers · 1 barista · 1 cleaner · 1 manager.</p>
+  <div class="notice">Data is saved in this browser using local storage. It does not yet synchronize between different computers.</div>
+</main>
+
+<footer>MoodBite Restaurant Management System · Student Project</footer>
+
+<script>
+const menu=[
+ {name:"Grandma's Lentil Soup",mood:"Tired",price:180},
+ {name:"Calm Salmon Bowl",mood:"Stressed",price:420},
+ {name:"Fire Pasta",mood:"Bored",price:320},
+ {name:"Party Burger",mood:"Happy",price:390},
+ {name:"Hug Cake",mood:"Sad",price:220},
+ {name:"Lavender Lemonade",mood:"Anxious",price:140}
+];
+
+let data=JSON.parse(localStorage.getItem("moodbiteData")||"null")||{
+ tables:Array.from({length:16},()=>({items:[]})),
+ sales:0,completed:0,turnovers:0
+};
+let selected=0;
+
+function save(){localStorage.setItem("moodbiteData",JSON.stringify(data));render()}
+function money(n){return "₺"+n.toLocaleString("en-US")}
+function total(order){return order.reduce((sum,item)=>sum+item.price*item.qty,0)}
+
+function render(){
+ const tables=document.getElementById("tables");
+ tables.innerHTML="";
+ data.tables.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="table "+(t.items.length?"occupied ":"")+(selected===i?"selected":"");
+  b.innerHTML="Table "+(i+1)+"<br><small>"+(t.items.length?"Occupied":"Available")+"</small>";
+  b.onclick=()=>{selected=i;render()};
+  tables.appendChild(b);
+ });
+ document.getElementById("tableSelect").value=selected;
+ const occupied=data.tables.filter(t=>t.items.length).length;
+ document.getElementById("available").textContent=16-occupied;
+ document.getElementById("occupied").textContent=occupied;
+ document.getElementById("sales").textContent=money(data.sales);
+ document.getElementById("completed").textContent=data.completed;
+
+ const order=data.tables[selected].items;
+ document.getElementById("orderItems").innerHTML=order.length?
+  order.map(x=>`<div class="order-row"><span>${x.name} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("")
+  :"No items added yet.";
+ document.getElementById("orderTotal").textContent="Total: "+money(total(order));
+
+ for(let n=1;n<=5;n++){
+  const assigned=data.tables.some(t=>t.items.length&&t.server===n);
+  document.getElementById("server"+n).textContent=assigned?"Serving a table":"Available";
+ }
+}
+
+function addOrder(){
+ const item=menu[Number(document.getElementById("menuSelect").value)];
+ const qty=Number(document.getElementById("quantity").value);
+ if(!item||!Number.isInteger(qty)||qty<1||qty>20){alert("Please enter a quantity between 1 and 20.");return}
+ const table=data.tables[selected];
+ const existing=table.items.find(x=>x.name===item.name);
+ if(existing)existing.qty+=qty;
+ else table.items.push({...item,qty});
+ if(!table.server){
+  const used=data.tables.filter(t=>t.server).map(t=>t.server);
+  table.server=[1,2,3,4,5].find(n=>!used.includes(n))||1;
+ }
+ save();
+}
+
+function completeOrder(){
+ const table=data.tables[selected];
+ if(!table.items.length){alert("This table has no order.");return}
+ const bill=total(table.items);
+ if(!confirm("Complete payment of "+money(bill)+" for Table "+(selected+1)+"?"))return;
+ data.sales+=bill;
+ data.completed++;
+ data.turnovers++;
+ table.items=[];
+ table.server=null;
+ save();
+ alert("Payment completed successfully!");
+}
+
+function clearOrder(){
+ const table=data.tables[selected];
+ if(!table.items.length){alert("There is no order to cancel.");return}
+ if(!confirm("Cancel this table's order?"))return;
+ table.items=[];
+ table.server=null;
+ save();
+}
+
+function setup(){
+ const ts=document.getElementById("tableSelect");
+ for(let i=0;i<16;i++){
+  const o=document.createElement("option");
+  o.value=i;o.textContent="Table "+(i+1);ts.appendChild(o);
+ }
+ ts.onchange=()=>{selected=Number(ts.value);render()};
+ const ms=document.getElementById("menuSelect");
+ menu.forEach((item,i)=>{
+  const o=document.createElement("option");
+  o.value=i;o.textContent=item.name+" — "+money(item.price);
+  ms.appendChild(o);
+ });
+ document.getElementById("menuList").innerHTML=menu.map(item=>
+  `<div class="menu-row"><span><strong>${item.name}</strong><br><small class="muted">Mood: ${item.mood}</small></span><strong>${money(item.price)}</strong></div>`
+ ).join("");
+ render();
+}
+setup();
+</script>
+</body>
+</html>
